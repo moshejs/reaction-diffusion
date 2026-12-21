@@ -287,6 +287,22 @@ test('splat maps box fractions to field coordinates with y up (fixes the exhibit
   rd.dispose();
 });
 
+test('toBlob() renders at the asked width, keeps the shape, and restores the canvas', async () => {
+  const env = fakeEnvironment();
+  const canvas = env.makeCanvas(600, 400);
+  const rd = createReactionDiffusion(canvas, { paused: true, maxPixelRatio: 1 });
+  assert.deepEqual([canvas.width, canvas.height], [600, 400]);
+  assert.ok(await rd.toBlob());
+  assert.ok(await rd.toBlob({ width: 3600 }));
+  assert.deepEqual(env.blobs, [
+    { width: 600, height: 400, type: 'image/png' },
+    { width: 3600, height: 2400, type: 'image/png' },
+  ]);
+  assert.deepEqual([canvas.width, canvas.height], [600, 400]);
+  rd.dispose();
+  assert.equal(await rd.toBlob(), null);
+});
+
 test('step() and snapshot() work while paused', () => {
   const env = fakeEnvironment();
   const rd = createReactionDiffusion(env.makeCanvas(), { paused: true });

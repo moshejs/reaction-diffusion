@@ -107,6 +107,7 @@ export const ReactionDiffusion = forwardRef(function ReactionDiffusion(props, re
     step: (/** @type {number | undefined} */ steps) => engineRef.current?.step(steps),
     splat: (/** @type {number} */ x, /** @type {number} */ y, /** @type {import('./engine.js').SplatOptions | undefined} */ o) => engineRef.current?.splat(x, y, o),
     snapshot: (/** @type {string | undefined} */ type, /** @type {number | undefined} */ quality) => engineRef.current?.snapshot(type, quality) ?? '',
+    toBlob: (/** @type {import('./engine.js').ImageOptions | undefined} */ o) => engineRef.current?.toBlob(o) ?? Promise.resolve(null),
     getInfo: () => engineRef.current?.getInfo() ?? null,
   }), []);
 
