@@ -64,12 +64,18 @@
  * @property {number} [radius]  Radius in CSS pixels. Defaults to `brushSize`.
  * @property {number} [amount]  How much V to add at the centre, 0..1. Default 0.9.
  *
+ * @typedef {object} ImageOptions
+ * @property {number} [width] output width in pixels; the height keeps the canvas' shape
+ * @property {string} [type] default "image/png"
+ * @property {number} [quality] 0..1, for lossy types
+ *
  * @typedef {object} ReactionDiffusionEngine
  * @property {(next: EngineOptions) => void} update
  * @property {(pattern?: SeedPattern, seed?: number) => void} reset
  * @property {(steps?: number) => void} step
  * @property {(x: number, y: number, opts?: SplatOptions) => void} splat
  * @property {(type?: string, quality?: number) => string} snapshot
+ * @property {(opts?: ImageOptions) => Promise<Blob | null>} toBlob
  * @property {() => EngineInfo} getInfo
  * @property {(opts?: { loseContext?: boolean }) => void} dispose
  */
@@ -471,7 +477,7 @@ export function createReactionDiffusion(canvas, options = {}) {
   safe(cb.onReady, getInfo());
 
   /** @type {ReactionDiffusionEngine} */
-  const api = { update, reset, step, splat, snapshot, getInfo, dispose };
+  const api = { update, reset, step, splat, snapshot, toBlob, getInfo, dispose };
   return api;
 
   /* ================================================================= */
@@ -486,6 +492,7 @@ export function createReactionDiffusion(canvas, options = {}) {
       update(next) { cb = pickCallbacks({ ...cb, ...next }); },
       reset: noop, step: noop, splat: noop,
       snapshot: () => '',
+      toBlob: () => Promise.resolve(null),
       getInfo: () => ({ status: disposed ? 'disposed' : 'unsupported', webgl: 0, format: null, gridSize: 0, seed: 0, reducedMotion }),
       dispose() { disposed = true; },
     };
@@ -965,6 +972,38 @@ export function createReactionDiffusion(canvas, options = {}) {
     applyPending();
     drawDisplay();
     return canvas.toDataURL(type, quality);
+  }
+
+  /**
+   * Render the current field once at `width` canvas pixels and encode it as an
+   * image file. The height follows the canvas' own shape, so the picture shows
+   * exactly what is on screen, only finer. Everything up to the encoding is
+   * synchronous, so the enlarged canvas is never painted to the page.
+   * Resolves to null when there is no field or the size cannot be encoded.
+   * @param {ImageOptions} [o]
+   * @returns {Promise<Blob | null>}
+   */
+  function toBlob(o = {}) {
+    if (!ready || lost || disposed) return Promise.resolve(null);
+    applyPending();
+    const w = canvas.width;
+    const h = canvas.height;
+    const max = Math.min(8192, gl.getParameter(gl.MAX_TEXTURE_SIZE) || 4096);
+    let outW = Math.max(1, Math.round(num(o.width, w)));
+    outW = Math.min(outW, max, Math.floor((max * w) / h));
+    if (outW !== w) {
+      canvas.width = outW;
+      canvas.height = Math.max(1, Math.round((outW * h) / w));
+    }
+    drawDisplay();
+    /** @type {Promise<Blob | null>} */
+    const done = new Promise((resolve) => canvas.toBlob(resolve, o.type || 'image/png', o.quality));
+    if (outW !== w) {
+      canvas.width = w;
+      canvas.height = h;
+      drawDisplay();
+    }
+    return done;
   }
 
   /** @returns {EngineInfo} */

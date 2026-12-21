@@ -1,7 +1,8 @@
 # `<ReactionDiffusion />`
 
-The Gray–Scott reaction–diffusion shader from [A garden of reaction–diffusion](../README.md),
-packaged as a self-contained React component.
+The Gray–Scott reaction–diffusion shader from
+[A garden of reaction–diffusion](https://moshejs.github.io/reaction-diffusion/), packaged as a
+self-contained React component. Free under the [MIT licence](LICENSE), commercial use included.
 
 - **No dependencies beyond React** (peer, 18 or later). Raw WebGL, about 8 kB min+gzip.
 - **Same pixels as the exhibit.** With the same seed and the same number of frames, the
@@ -10,8 +11,7 @@ packaged as a self-contained React component.
 - **One implementation.** The exhibit page (`../diffusion.js`) now runs on the same
   renderer, `src/engine.js`, that the component wraps.
 
-> This package is `"private": true`. It is not published to npm or anywhere else; install
-> it from source as below.
+> Not on npm yet (`package.json` still has `"private": true`), so install it from source as below.
 
 ## Install from source
 
@@ -63,6 +63,7 @@ ref.current.step(600);              // advance 600 simulation steps now (works w
 ref.current.reset('blob', 42);      // re-seed: 'noise' | 'blob' | 'blank', optional seed
 ref.current.splat(0.5, 0.5);        // paint at the centre (fractions of the box, top-left origin)
 const png = ref.current.snapshot(); // data URL of the current frame
+const file = await ref.current.toBlob({ width: 3600 }); // PNG file, re-rendered at print size
 ref.current.getInfo();              // { status, webgl, format, gridSize, seed, reducedMotion }
 ```
 
@@ -178,7 +179,7 @@ screen is unaffected (checked). Normal mounting does not come near this.
 
 - The simulation grid is square and tiles horizontally; it does not stretch to the box.
 - Context restore regrows from the seed; it cannot recover the evolved pattern.
-- `snapshot()` returns the field only, not children layered over it.
+- `snapshot()` and `toBlob()` return the field only, not children layered over it.
 - Painting has no keyboard equivalent.
 - A custom palette is limited to 8 stops.
 - The seed hash runs in the GPU's float precision, so patterns for the same seed are

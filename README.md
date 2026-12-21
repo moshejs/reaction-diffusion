@@ -12,6 +12,10 @@ rule* — the only difference is how fast one chemical is fed and the other kill
 to squirt chemical in, nudge the sliders, and watch the whole regime tip from coral to
 fingerprints. This is Alan Turing's 1952 idea, running live.
 
+**Download image** saves the pattern as a PNG at screen size; **Download for print** re-renders it
+3600 pixels wide. With `prefers-reduced-motion` the page opens on a grown still frame, and
+Play starts the animation.
+
 ## Run it
 
 ```bash
@@ -31,8 +35,8 @@ wires the page's controls to it. No build step: the page loads both as ES module
 
 The same shader is packaged as a React component in [`component/`](component/README.md):
 props for feed, kill, diffusion, speed, palette, resolution and seed, a static fallback,
-reduced-motion support and full GPU cleanup on unmount. It is private and not published;
-the README there covers installing it from source.
+reduced-motion support and full GPU cleanup on unmount. It is free under the same MIT
+licence. It is not on npm yet; the README there covers installing it from source.
 
 Part of [The Lab](https://github.com/moshejs) — handmade interactive explainers.
 

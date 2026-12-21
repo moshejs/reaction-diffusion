@@ -133,6 +133,8 @@ export function fakeEnvironment(o = {}) {
   doc.defaultView = win;
 
   const contexts = [];
+  /** every canvas.toBlob call, with the canvas size at that moment */
+  const blobs = [];
   const webgl = o.webgl === undefined ? 2 : o.webgl;
   function makeCanvas(cssW = 600, cssH = 400) {
     const c = countingTarget();
@@ -144,6 +146,7 @@ export function fakeEnvironment(o = {}) {
       style: {},
       getBoundingClientRect: () => ({ left: 0, top: 0, width: c.clientWidth, height: c.clientHeight }),
       toDataURL: (type) => 'data:' + (type || 'image/png') + ';base64,AAAA',
+      toBlob: (cb, type) => { blobs.push({ width: c.width, height: c.height, type }); cb({ size: 1, type }); },
       setPointerCapture() {},
       getContext(type) {
         if (ctx) return ctx.type === type ? ctx.gl : null;
@@ -159,7 +162,7 @@ export function fakeEnvironment(o = {}) {
   }
 
   return {
-    win, doc, mq, contexts, makeCanvas, resizeObservers, intersectionObservers,
+    win, doc, mq, contexts, blobs, makeCanvas, resizeObservers, intersectionObservers,
     /** Run queued animation frames. */
     frames(n = 1) {
       for (let i = 0; i < n; i++) {

@@ -1,5 +1,5 @@
 import type { CSSProperties, ForwardRefExoticComponent, ReactNode, RefAttributes } from 'react';
-import type { EngineInfo, FallbackReason, SeedPattern, SimulationOptions, SplatOptions } from './engine.js';
+import type { EngineInfo, FallbackReason, ImageOptions, SeedPattern, SimulationOptions, SplatOptions } from './engine.js';
 
 export * from './engine.js';
 
@@ -28,6 +28,8 @@ export interface ReactionDiffusionHandle {
   splat(x: number, y: number, opts?: SplatOptions): void;
   /** The current frame as a data URL ("" when unsupported). */
   snapshot(type?: string, quality?: number): string;
+  /** The current frame as an image file, optionally re-rendered at another width (print size). */
+  toBlob(opts?: ImageOptions): Promise<Blob | null>;
   getInfo(): EngineInfo | null;
 }
 

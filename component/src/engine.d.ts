@@ -77,6 +77,15 @@ export interface SplatOptions {
   amount?: number;
 }
 
+export interface ImageOptions {
+  /** Output width in pixels; the height keeps the canvas' shape. Defaults to the canvas' current width. */
+  width?: number;
+  /** Default "image/png". */
+  type?: string;
+  /** 0..1, for lossy types. */
+  quality?: number;
+}
+
 export interface ReactionDiffusionEngine {
   update(next: EngineOptions): void;
   reset(pattern?: SeedPattern, seed?: number): void;
@@ -84,6 +93,8 @@ export interface ReactionDiffusionEngine {
   /** x, y are fractions of the canvas box, (0, 0) top-left. */
   splat(x: number, y: number, opts?: SplatOptions): void;
   snapshot(type?: string, quality?: number): string;
+  /** The current field as an image file, optionally re-rendered at another width. Null when there is nothing to draw. */
+  toBlob(opts?: ImageOptions): Promise<Blob | null>;
   getInfo(): EngineInfo;
   dispose(opts?: { loseContext?: boolean }): void;
 }

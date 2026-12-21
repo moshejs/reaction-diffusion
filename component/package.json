@@ -4,6 +4,20 @@
   "private": true,
   "description": "A self-contained React component for the Gray-Scott reaction-diffusion shader from A garden of reaction-diffusion. Raw WebGL, no dependencies beyond React.",
   "license": "MIT",
+  "homepage": "https://moshejs.github.io/reaction-diffusion/",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/moshejs/reaction-diffusion.git",
+    "directory": "component"
+  },
+  "keywords": [
+    "react",
+    "webgl",
+    "reaction-diffusion",
+    "gray-scott",
+    "turing-patterns",
+    "background"
+  ],
   "type": "module",
   "sideEffects": false,
   "main": "./src/index.js",
